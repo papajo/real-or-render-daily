@@ -126,6 +126,9 @@ function renderPair() {
       if (result.refused) return;
       lastVerdict = { correct: result.correct, entry: entry };
       session = result.state;
+      // Save the score the moment the last answer lands, so it is kept
+      // even if the player closes the page before tapping "See My Score".
+      if (session.finished) G.finishGame(localStorage, session);
       renderVerdict();
     });
   }
