@@ -155,7 +155,7 @@ function renderVerdict() {
   document.getElementById('nextBtn').addEventListener('click', function () {
     if (session.finished) {
       G.finishGame(localStorage, session);
-      renderEnd(session.score);
+      renderEnd(session.score, session.answers);
     } else {
       renderPair();
     }
@@ -163,11 +163,22 @@ function renderVerdict() {
 }
 
 /* ---------------- end screen ---------------- */
-function renderEnd(score) {
+function renderEnd(score, answers) {
+  var recap = '';
+  if (answers && answers.length) {
+    var byId = {};
+    G.PAIRS.forEach(function (p) { byId[p.id] = p.subject; });
+    recap = '<div class="scores"><h2>Pair by pair</h2><ul>' +
+      answers.map(function (a, i) {
+        return '<li>Pair ' + (i + 1) + ' — ' + esc(byId[a.pairId] || '') + ': ' +
+          (a.correct ? 'Right' : 'Wrong') + '</li>';
+      }).join('') + '</ul></div>';
+  }
   el(
     '<h1>Real or Render? Daily</h1>' +
     '<p class="date">' + prettyDate(today) + '</p>' +
     '<div class="score">' + score + ' / 5</div>' +
+    recap +
     '<p class="honest">Clues help, but they are not proof. A good fake can have no visible clue — checking the source still matters.</p>' +
     '<button class="bigbtn" id="shareBtn">Share My Score</button>' +
     '<button class="ghostbtn" id="doneBtn">Done</button>' +
